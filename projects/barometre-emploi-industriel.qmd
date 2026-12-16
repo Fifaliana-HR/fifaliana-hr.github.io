@@ -1,0 +1,448 @@
+---
+title: "L'emploi industriel à La Réunion"
+subtitle: "Baromètre trimestriel de l'emploi salarié industriel à La Réunion, comparé aux autres DROM et à la France"
+description: "A quarterly barometer of salaried industrial employment in La Réunion, compared with the other French overseas departments and with France, rebuilt from INSEE data (page in French)."
+author: "Fifaliana Rasolofomanana"
+date: 2026-12-15
+date-modified: last-modified
+date-format: long
+lang: fr
+format:
+  html:
+    toc: true
+    toc-title: "Sommaire"
+    number-sections: true
+    code-fold: true
+    code-summary: "Voir le code"
+editor: visual
+params:
+  base: "2010-10-01"
+  rafraichir: false
+execute:
+  warning: false
+  message: false
+---
+
+## Le projet en bref
+
+185 entreprises industrielles sur plus de 450 recensées dans l'île sont membres de l'Association pour le développement industriel de La Réunion (ADIR). Son président place l'emploi et la formation comme l'une des priorités de l'association, avec l'ambition de montrer que l'industrie crée des emplois ([entretien accordé à Outremers 360°, août 2026](https://outremers360.com/bassin-indien-appli/entretien-exclusif-defense-des-outils-fiscaux-emploi-export-michel-dijoux-president-de-ladir-fixe-les-grandes-priorites-de-lindustrie-reunionnaise)). Ce projet confronte cette ambition aux chiffres publics, à l'aide de statistiques descriptives simples et entièrement reproductibles.
+
+Trois questions guident l'analyse. Combien de salariés l'industrie réunionnaise emploie-t-elle, et dans quelles branches ? À quel rythme cet emploi a-t-il progressé depuis 2010, comparé à la Guadeloupe, à la Martinique, à la Guyane et à la France ? Quel poids l'industrie représente-t-elle dans l'emploi salarié de chacun de ces territoires ?
+
+## Données
+
+Les données proviennent des estimations trimestrielles d'emploi salarié que l'Insee établit avec l'Urssaf et la Dares. Elles sont diffusées dans la Banque de données macroéconomiques de l'Insee sous le nom TCRED-EMPLOI-SALARIE-TRIM et donnent, pour chaque département, l'emploi salarié en fin de trimestre, corrigé des variations saisonnières (CVS), en cinq grands secteurs (nomenclature A5) et en dix-sept branches (nomenclature A17). Le champ couvre la France hors Mayotte. L'industrie y correspond aux sections B à E de la nomenclature d'activités : industries extractives, industrie manufacturière, énergie, eau et gestion des déchets.
+
+Le package R `insee` interroge directement l'API de l'Insee. Les séries sont enregistrées dans un fichier local lors du premier rendu, si bien qu'il suffit de recompiler le document avec le paramètre `rafraichir: true` après chaque publication trimestrielle pour actualiser l'ensemble des chiffres et des graphiques.
+
+```{r}
+#| label: installation
+#| eval: false
+install.packages(c("insee", "dplyr", "tidyr", "stringr", "ggplot2",
+                   "gganimate", "gifski", "scales", "glue", "knitr"))
+```
+
+```{r}
+#| label: setup
+#| code-summary: "Packages, paramètres, formats et thème graphique"
+requis <- c("insee", "dplyr", "tidyr", "stringr", "ggplot2", "gganimate", "gifski",
+            "scales", "glue", "knitr")
+manquants <- requis[!vapply(requis, requireNamespace, logical(1), quietly = TRUE)]
+if (length(manquants) > 0) {
+  stop("Packages manquants. Dans la console R, lancez : install.packages(c(\"",
+       paste(manquants, collapse = "\", \""), "\"))", call. = FALSE)
+}
+
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(ggplot2)
+library(gganimate)
+library(scales)
+library(glue)
+library(knitr)
+
+dir.create("donnees", showWarnings = FALSE)
+dir.create("figures", showWarnings = FALSE)
+
+# Paramètres : lus dans l'en-tête YAML au rendu, valeurs par défaut en usage interactif
+base <- as.Date(tryCatch(params$base, error = function(e) "2010-10-01"))
+rafraichir <- isTRUE(tryCatch(params$rafraichir, error = function(e) FALSE))
+
+# Formats à la française (espace insécable, virgule décimale)
+nb <- function(x, precision = 1) {
+  number(x, accuracy = precision, big.mark = " ", decimal.mark = ",")
+}
+pct <- function(x, precision = 0.1) {
+  percent(x, accuracy = precision, big.mark = " ", decimal.mark = ",", suffix = " %")
+}
+signe <- function(x) ifelse(x >= 0, "+", "−")
+evo <- function(x, precision = 0.1) paste0(signe(x), pct(abs(x), precision))
+evo_nb <- function(x, precision = 10) paste0(signe(x), nb(abs(x), precision))
+mois_annee <- function(d) {
+  d <- as.Date(d)
+  mois <- c("mars", "juin", "septembre", "décembre")[(as.integer(format(d, "%m")) - 1) %/% 3 + 1]
+  paste(mois, format(d, "%Y"))
+}
+fin_trim <- function(d) paste("fin", mois_annee(d))
+
+# Couleurs : La Réunion mise en avant, la France en référence, les autres DROM en gris
+col_reunion <- "#0B6E99"
+col_france  <- "#2B2B2B"
+col_drom    <- "#707070"
+
+theme_set(
+  theme_minimal(base_size = 11) +
+    theme(
+      plot.title.position = "plot",
+      plot.caption.position = "plot",
+      plot.title = element_text(size = 12.5, margin = margin(b = 4)),
+      plot.subtitle = element_text(size = 10, colour = "#4D4D4D", margin = margin(b = 10)),
+      plot.caption = element_text(size = 8, colour = "#6B6B6B", hjust = 0, margin = margin(t = 10)),
+      axis.title = element_text(size = 9.5, colour = "#4D4D4D"),
+      axis.text = element_text(size = 9, colour = "#4D4D4D"),
+      panel.grid.minor = element_blank(),
+      legend.position = "none",
+      plot.margin = margin(10, 14, 8, 10)
+    )
+)
+
+source_insee <- paste(
+  "Source : Insee, estimations d'emploi ; estimations trimestrielles Urssaf, Dares, Insee",
+  "(série TCRED-EMPLOI-SALARIE-TRIM), données CVS en fin de trimestre."
+)
+```
+
+```{r}
+#| label: telechargement
+#| code-summary: "Téléchargement des séries Insee (mises en cache)"
+fichier <- "donnees/emploi_salarie_trimestriel.rds"
+
+if (file.exists(fichier) && !rafraichir) {
+  brut <- readRDS(fichier)
+} else {
+  # Catalogue du jeu « Estimations d'emploi salarié par secteur d'activité et par département »
+  catalogue <- insee::get_idbank_list("TCRED-EMPLOI-SALARIE-TRIM")
+  # D974 La Réunion, D971 Guadeloupe, D972 Martinique, D973 Guyane, FM France hors Mayotte
+  codes_zones <- c("D974", "D971", "D972", "D973", "FM")
+  selection <- filter(catalogue, REF_AREA %in% codes_zones)
+  if (nrow(selection) == 0) {
+    stop("Aucune série trouvée : comparez codes_zones à distinct(catalogue, REF_AREA).")
+  }
+  brut <- insee::get_insee_idbank(selection$idbank) |>
+    left_join(select(selection, IDBANK = idbank, NAF2), by = "IDBANK")
+  saveRDS(brut, fichier)
+}
+```
+
+```{r}
+#| label: preparation
+#| code-summary: "Préparation : territoires, secteurs et branches"
+# Chaque titre de série a la forme « Emploi salarié en fin de trimestre - Secteur (A5-BE) - Territoire ».
+# Le territoire et le secteur sont lus dans le titre, à défaut dans les codes REF_AREA et NAF2.
+motif <- "\\((A5|A17)-([^)]+)\\)"
+for (colonne in c("NAF2", "REF_AREA")) if (!colonne %in% names(brut)) brut[[colonne]] <- NA_character_
+multiplicateur <- if ("UNIT_MULT" %in% names(brut)) 10^as.numeric(brut$UNIT_MULT) else 1
+multiplicateur[is.na(multiplicateur)] <- 1
+zones <- c(D974 = "La Réunion", D971 = "Guadeloupe", D972 = "Martinique", D973 = "Guyane",
+           FM = "France hors Mayotte")
+
+emploi <- brut |>
+  mutate(emploi = OBS_VALUE * multiplicateur) |>
+  filter(!str_detect(TITLE_FR, regex("arrêtée", ignore_case = TRUE))) |>
+  mutate(
+    territoire = str_trim(str_extract(TITLE_FR, "(La )?Réunion|Guadeloupe|Martinique|Guyane|France[^-]*")),
+    territoire = if_else(str_detect(territoire, "Réunion"), "La Réunion", territoire),
+    territoire = coalesce(territoire, unname(zones[REF_AREA])),
+    secteur = str_split_i(TITLE_FR, " - ", 2),
+    nomenclature = coalesce(str_match(TITLE_FR, motif)[, 2], str_match(NAF2, "^(A5|A17)-")[, 2]),
+    code = coalesce(str_match(TITLE_FR, motif)[, 3], str_match(NAF2, "^(?:A5|A17)-(.+)$")[, 2]),
+    code = str_remove_all(code, "[^A-Z0-9]"),
+    ensemble = secteur %in% "Ensemble des salariés" | NAF2 %in% "ENS-SAL",
+    nomenclature = if_else(ensemble, "TOTAL", nomenclature),
+    code = if_else(ensemble, "TOTAL", code)
+  ) |>
+  filter(!is.na(territoire), !is.na(code)) |>
+  select(DATE, territoire, nomenclature, code, secteur, emploi) |>
+  distinct(territoire, nomenclature, code, DATE, .keep_all = TRUE) |>
+  arrange(territoire, nomenclature, code, DATE)
+
+nom_france <- str_subset(unique(emploi$territoire), "^France")[1]
+if (is.na(nom_france)) stop("Série nationale introuvable : vérifiez le code FM dans le catalogue.")
+ordre <- c("La Réunion", "Guadeloupe", "Martinique", "Guyane", nom_france)
+manquants <- setdiff(ordre, emploi$territoire)
+if (length(manquants) > 0) stop("Territoires introuvables : ", paste(manquants, collapse = ", "))
+
+industrie <- filter(emploi, nomenclature == "A5", code == "BE")
+total <- filter(emploi, nomenclature == "TOTAL")
+
+# Période commune à tous les territoires
+bornes <- industrie |> group_by(territoire) |> summarise(debut = min(DATE), fin = max(DATE))
+dernier <- min(bornes$fin)
+base <- max(base, max(bornes$debut))
+n_trim <- length(seq(base, dernier, by = "quarter")) - 1
+
+# Branches industrielles (A17) de La Réunion
+branches <- c(
+  C1 = "Agroalimentaire",
+  C2DE = "Énergie, eau, déchets, extraction",
+  DE = "Énergie, eau, déchets, extraction",
+  C2 = "Raffinage",
+  C3 = "Équipements électriques, électroniques, machines",
+  C4 = "Matériels de transport",
+  C5 = "Autres produits industriels"
+)
+noms_courts <- c(
+  C1 = "l'agroalimentaire",
+  C2DE = "l'énergie, l'eau et les déchets",
+  DE = "l'énergie, l'eau et les déchets",
+  C2 = "le raffinage",
+  C3 = "les équipements et machines",
+  C4 = "les matériels de transport",
+  C5 = "les autres produits industriels"
+)
+branches_reu <- filter(emploi, territoire == "La Réunion", nomenclature == "A17",
+                       code %in% names(branches))
+```
+
+```{r}
+#| label: controle
+#| code-summary: "Contrôle de cohérence entre les branches et le total de l'industrie"
+controle <- branches_reu |>
+  group_by(DATE) |>
+  summarise(somme_branches = sum(emploi), .groups = "drop") |>
+  inner_join(filter(industrie, territoire == "La Réunion") |> select(DATE, industrie = emploi),
+             by = "DATE") |>
+  mutate(ecart = somme_branches / industrie - 1)
+
+glue("Écart maximal entre la somme des {n_distinct(branches_reu$code)} branches ",
+     "et le total de l'industrie réunionnaise : {pct(max(abs(controle$ecart)), 0.01)}")
+```
+
+Ce contrôle vérifie que la somme des branches de l'industrie réunionnaise reproduit le total publié pour l'industrie. Un écart de quelques dixièmes de point s'explique par la correction séparée des variations saisonnières de chaque série ; un écart plus important signalerait une branche manquante.
+
+## Indicateurs
+
+Quatre indicateurs suffisent à répondre aux trois questions. Le niveau $E_t$ est le nombre de salariés de l'industrie à la fin du trimestre $t$. L'indice base 100 rapporte ce niveau à celui de la période de référence $t_0$, fin 2010 par défaut : $I_t = 100 \times E_t / E_{t_0}$. Il permet de comparer des territoires de tailles très différentes. Le glissement annuel compare un trimestre au même trimestre de l'année précédente, $g_t = E_t / E_{t-4} - 1$, tandis que le taux de croissance annuel moyen résume la tendance sur toute la période, $\text{TCAM} = (E_T / E_{t_0})^{4/(T - t_0)} - 1$, où l'écart $T - t_0$ est compté en trimestres. Enfin, la part de l'industrie dans l'emploi salarié total, $s_t = E_t / E^{\text{total}}_t$, mesure son poids dans l'économie de chaque territoire.
+
+```{r}
+#| label: indicateurs
+#| code-summary: "Calcul des indicateurs"
+indicateurs <- industrie |>
+  select(DATE, territoire, industrie = emploi) |>
+  inner_join(select(total, DATE, territoire, total = emploi), by = c("DATE", "territoire")) |>
+  arrange(territoire, DATE) |>
+  group_by(territoire) |>
+  mutate(
+    part = industrie / total,
+    glissement = industrie / lag(industrie, 4) - 1,
+    indice = 100 * industrie / industrie[DATE == base]
+  ) |>
+  ungroup()
+
+tableau <- indicateurs |>
+  filter(DATE == dernier) |>
+  left_join(
+    indicateurs |> filter(DATE == base) |>
+      select(territoire, industrie_base = industrie, part_base = part),
+    by = "territoire"
+  ) |>
+  mutate(
+    evolution = industrie / industrie_base - 1,
+    tcam = (industrie / industrie_base)^(4 / n_trim) - 1,
+    territoire = factor(territoire, levels = ordre)
+  ) |>
+  arrange(territoire)
+
+# Chiffres repris dans le texte
+reu <- filter(tableau, territoire == "La Réunion")
+fra <- filter(tableau, territoire == nom_france)
+drom <- filter(tableau, territoire %in% c("Guadeloupe", "Martinique", "Guyane"))
+```
+
+```{r}
+#| label: tableau
+#| code-summary: "Tableau de synthèse"
+tableau |>
+  transmute(
+    territoire,
+    niveau = nb(industrie, 10),
+    poids = pct(part),
+    un_an = evo(glissement),
+    periode = evo(evolution),
+    rythme = evo(tcam)
+  ) |>
+  kable(
+    col.names = c("Territoire", "Salariés de l'industrie", "Part dans l'emploi salarié",
+                  "Évolution sur un an", paste("Évolution depuis", fin_trim(base)),
+                  "Croissance annuelle moyenne"),
+    align = "lrrrrr",
+    caption = paste0("Emploi salarié industriel, ", fin_trim(dernier), " (données CVS)")
+  )
+```
+
+## Résultats
+
+### Dans quelles branches travaillent les salariés de l'industrie ?
+
+```{r}
+#| label: graphique-1
+#| code-summary: "Graphique 1 : branches industrielles de La Réunion"
+#| fig-width: 7.2
+#| fig-height: 4.4
+#| fig-alt: "Nombre de salariés par branche industrielle à La Réunion, en début et en fin de période."
+g1_donnees <- branches_reu |>
+  filter(DATE %in% c(base, dernier)) |>
+  mutate(moment = if_else(DATE == base, "debut", "fin")) |>
+  select(code, moment, emploi) |>
+  pivot_wider(names_from = moment, values_from = emploi) |>
+  mutate(branche = reorder(branches[code], fin), gain = fin - debut)
+
+top <- slice_max(g1_donnees, fin, n = 1)
+part_top <- top$fin / reu$industrie
+meilleur_gain <- slice_max(g1_donnees, gain, n = 1)
+
+g1 <- ggplot(g1_donnees, aes(y = branche)) +
+  geom_segment(aes(x = debut, xend = fin, yend = branche), colour = "#B7CAD6", linewidth = 1.3) +
+  geom_point(aes(x = debut), shape = 21, size = 3, stroke = 1, colour = col_reunion, fill = "white") +
+  geom_point(aes(x = fin), size = 3.3, colour = col_reunion) +
+  # Valeur récente écrite à côté du point plein, du côté opposé au cercle
+  geom_text(aes(x = fin, label = nb(fin, 10), hjust = if_else(fin >= debut, -0.4, 1.4)),
+            size = 3.3, colour = "#2B2B2B") +
+  scale_x_continuous(labels = \(x) nb(x), limits = c(0, NA),
+                     expand = expansion(mult = c(0, 0.12))) +
+  scale_y_discrete(labels = \(x) str_wrap(x, 26)) +
+  labs(
+    title = glue("Premier employeur industriel de La Réunion : {noms_courts[top$code]},\n",
+                 "avec {pct(part_top, 1)} des salariés de l'industrie"),
+    subtitle = glue("Salariés par branche, {fin_trim(base)} (cercle) et {fin_trim(dernier)} (point)"),
+    x = "Salariés en fin de trimestre", y = NULL,
+    caption = str_wrap(paste(
+      source_insee,
+      "Champ : salariés, hors intérimaires (comptés dans le tertiaire). Autres produits",
+      "industriels : bois, papier, imprimerie, chimie, plastique, matériaux de construction,",
+      "métallurgie, réparation et installation de machines."
+    ), 120)
+  )
+
+g1
+ggsave("figures/g1_branches_industrielles_reunion.png", g1,
+       width = 7.2, height = 4.4, dpi = 300, bg = "white")
+```
+
+Fin `r mois_annee(dernier)`, l'industrie réunionnaise emploie `r nb(reu$industrie, 100)` salariés. La première branche industrielle de l'île, `r noms_courts[top$code]`, rassemble à elle seule `r pct(part_top, 1)` de ces salariés. Depuis `r fin_trim(base)`, la variation la plus favorable revient à `r noms_courts[meilleur_gain$code]`, avec `r evo_nb(meilleur_gain$gain)` salariés.
+
+### L'industrie crée-t-elle des emplois ?
+
+```{r}
+#| label: graphique-2
+#| code-summary: "Graphique 2, animé : emploi industriel des DROM et de la France (environ une minute de calcul)"
+#| fig-alt: "Animation de l'indice de l'emploi salarié industriel, base 100 fin 2010, pour La Réunion, la Guadeloupe, la Martinique, la Guyane et la France hors Mayotte."
+# Écarte verticalement les étiquettes trop proches pour qu'elles ne se chevauchent pas
+espacer <- function(y, ecart) {
+  o <- order(y)
+  z <- y[o]
+  for (i in seq_along(z)[-1]) z[i] <- max(z[i], z[i - 1] + ecart)
+  z <- z - (mean(z) - mean(y[o]))
+  z[order(o)]
+}
+
+g2_donnees <- indicateurs |>
+  filter(DATE >= base, DATE <= dernier) |>
+  mutate(territoire = factor(territoire, levels = ordre))
+ecart <- 0.07 * diff(range(g2_donnees$indice))
+
+g2_donnees <- g2_donnees |>
+  group_by(DATE) |>
+  mutate(y_etiquette = espacer(indice, ecart)) |>
+  ungroup() |>
+  mutate(
+    couleur = case_when(territoire == "La Réunion" ~ col_reunion,
+                        territoire == nom_france ~ col_france,
+                        TRUE ~ col_drom),
+    epaisseur = if_else(territoire == "La Réunion", 1.5, 0.8),
+    trait = if_else(territoire == nom_france, "22", "solid"),
+    etiquette = paste0(territoire, "  ", nb(indice))
+  )
+
+g2 <- ggplot(g2_donnees, aes(DATE, indice, group = territoire)) +
+  geom_hline(yintercept = 100, colour = "#BDBDBD", linewidth = 0.4) +
+  geom_line(aes(colour = couleur, linewidth = epaisseur, linetype = trait)) +
+  geom_point(aes(colour = couleur), size = 2.2) +
+  geom_text(aes(y = y_etiquette, label = etiquette, colour = couleur),
+            hjust = 0, nudge_x = 70, size = 3.5) +
+  scale_colour_identity() +
+  scale_linewidth_identity() +
+  scale_linetype_identity() +
+  scale_x_date(breaks = seq(as.Date("2000-01-01"), dernier, by = "2 years"), date_labels = "%Y",
+               expand = expansion(mult = c(0.01, 0.30))) +
+  labs(
+    title = glue("Emploi industriel depuis {fin_trim(base)} : {evo(reu$evolution)} à La Réunion,\n",
+                 "{evo(fra$evolution)} en {nom_france}"),
+    subtitle = paste0("Salariés de l'industrie, indice base 100 ", fin_trim(base),
+                      ". Trimestre affiché : {mois_annee(frame_along)}"),
+    x = NULL, y = "Indice (base 100)",
+    caption = str_wrap(paste(source_insee, "Champ : salariés, hors intérimaires."), 120)
+  ) +
+  transition_reveal(DATE)
+
+# units = "px" est indispensable : au rendu, gganimate prend sinon l'unité des blocs Quarto (pouces)
+animation <- animate(g2, nframes = 150, fps = 15, end_pause = 45,
+                     width = 1000, height = 620, units = "px", res = 130,
+                     renderer = gifski_renderer())
+anim_save("figures/g2_emploi_industriel_drom.gif", animation)
+include_graphics("figures/g2_emploi_industriel_drom.gif")
+```
+
+Entre `r fin_trim(base)` et `r fin_trim(dernier)`, l'emploi salarié industriel évolue de `r evo(reu$evolution)` à La Réunion, soit un rythme annuel moyen de `r evo(reu$tcam)`, contre `r evo(fra$evolution)` en `r nom_france`. Dans les trois autres départements d'outre-mer, l'évolution sur la période va de `r evo(min(drom$evolution))` à `r evo(max(drom$evolution))`. Sur la dernière année, l'emploi industriel réunionnais varie de `r evo(reu$glissement)`.
+
+### Quel poids dans l'emploi salarié ?
+
+```{r}
+#| label: graphique-3
+#| code-summary: "Graphique 3 : part de l'industrie dans l'emploi salarié"
+#| fig-width: 7.2
+#| fig-height: 3.8
+#| fig-alt: "Part de l'industrie dans l'emploi salarié total par territoire, en 2010 et en fin de période."
+g3_donnees <- tableau |>
+  mutate(
+    territoire = reorder(as.character(territoire), part),
+    couleur = case_when(territoire == "La Réunion" ~ col_reunion,
+                        territoire == nom_france ~ col_france,
+                        TRUE ~ col_drom),
+    cote = if_else(part >= part_base, -0.4, 1.4)
+  )
+
+g3 <- ggplot(g3_donnees, aes(y = territoire)) +
+  geom_segment(aes(x = part_base, xend = part, yend = territoire), colour = "#CFCFCF", linewidth = 1.3) +
+  geom_point(aes(x = part_base, colour = couleur), shape = 21, size = 3, stroke = 1, fill = "white") +
+  geom_point(aes(x = part, colour = couleur), size = 3.3) +
+  geom_text(aes(x = part, label = pct(part), hjust = cote), size = 3.4, colour = "#2B2B2B") +
+  scale_colour_identity() +
+  scale_x_continuous(labels = \(x) pct(x, 1), limits = c(0, NA),
+                     expand = expansion(mult = c(0, 0.12))) +
+  labs(
+    title = glue("L'industrie représente {pct(reu$part)} de l'emploi salarié à La Réunion,\n",
+                 "contre {pct(fra$part)} en {nom_france}"),
+    subtitle = glue("Part de l'industrie dans l'emploi salarié total, {fin_trim(base)} (cercle) ",
+                    "et {fin_trim(dernier)} (point)"),
+    x = NULL, y = NULL,
+    caption = str_wrap(paste(source_insee, "Champ : ensemble des salariés, publics et privés."), 120)
+  )
+
+g3
+ggsave("figures/g3_part_industrie_emploi.png", g3,
+       width = 7.2, height = 3.8, dpi = 300, bg = "white")
+```
+
+L'industrie représente `r pct(reu$part)` de l'emploi salarié réunionnais `r fin_trim(dernier)`, contre `r pct(reu$part_base)` `r fin_trim(base)`. En `r nom_france`, cette part atteint `r pct(fra$part)`. Actualisables chaque trimestre, ces trois indicateurs offrent une base chiffrée et sourcée pour illustrer la place de l'industrie dans l'emploi réunionnais.
+
+## Limites
+
+Ces statistiques restent descriptives et appellent quatre précautions de lecture. Les intérimaires sont comptés dans le tertiaire, quel que soit le secteur dans lequel ils travaillent, de sorte que l'emploi effectivement mobilisé par l'industrie est un peu plus élevé que ne le montrent ces séries. Les données sont corrigées des variations saisonnières et révisées à chaque publication, le dernier trimestre restant provisoire. La nomenclature A17 regroupe sous l'intitulé « autres produits industriels » des activités très diverses, de l'imprimerie à la métallurgie. Enfin, les non-salariés, nombreux dans l'artisanat de production, ne figurent pas dans le champ.
+
+## Prolongements
+
+Le projet se prolonge naturellement de deux façons. L'enquête Besoins en main-d'œuvre de France Travail permettrait de croiser cette dynamique de l'emploi avec les difficultés de recrutement des métiers industriels que l'ADIR cherche à développer par la formation, comme la maintenance, le soudage, la chaudronnerie ou le froid industriel. Les mêmes séries Insee, déclinées branche par branche, pourraient aussi alimenter un petit tableau de bord Shiny actualisé chaque trimestre.
+
+Pour reproduire le document, il suffit d'exécuter `quarto render barometre-emploi-industriel.qmd`. Pour télécharger les séries les plus récentes, on lance `quarto render barometre-emploi-industriel.qmd -P rafraichir:true`, ou l'on supprime le fichier `donnees/emploi_salarie_trimestriel.rds` avant de recompiler.

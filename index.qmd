@@ -1,0 +1,30 @@
+---
+title: "Fifaliana **Henintsoa** Rasolofomanana"
+pagetitle: "about"
+---
+
+:::: {.about}
+
+::: {.about-text}
+I am an applied economist. I received my PhD in Economics in August 2026 from the [University of La Réunion](https://www.univ-reunion.fr/), where I was a researcher at the Centre d'Économie et de Management de l'Océan Indien (CEMOI).
+
+My doctoral thesis was co-supervised by Professors Jean-François Hoarau (University of La Réunion) and Jeannot Ramiaramanana (Catholic University of Madagascar), together with Dr Laurent Didier (University of La Réunion).
+
+Before my PhD, I completed a Master's degree in Applied Economics, specialising in quantitative methods and modelling, at the University of La Réunion. I also hold a Master's degree in Macroeconomics and Public Economics from the Catholic University of Madagascar, and a certificate in Impact Evaluation Methods from Georgetown University (edX).
+:::
+
+::: {.about-photo}
+![](images/profile.jpg){.profile fig-alt="Portrait of Fifaliana Henintsoa Rasolofomanana"}
+
+::: {.social}
+[[]{.bi .bi-linkedin}](https://www.linkedin.com/in/henintsoa-rasolofomanana-3b965b236/){title="LinkedIn" aria-label="LinkedIn"}
+[[]{.bi .bi-envelope-fill}](mailto:fhrasolofomanana@gmail.com){title="Email (Gmail)" aria-label="Email (Gmail)"}
+[[]{.bi .bi-envelope-at-fill}](mailto:fifaliana.rasolofomanana@univ-reunion.fr){title="Email (University of La Réunion)" aria-label="Email (University of La Réunion)"}
+:::
+:::
+
+::: {.about-wide}
+My research focuses on the internationalisation of developing economies, across three themes: **international trade**, **foreign direct investment** and **human and physical capital**. My methods combine **causal inference**, **machine learning**, **systematic literature reviews**, **meta-analysis** and **composite indicator construction**.
+:::
+
+::::

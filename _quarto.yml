@@ -1,0 +1,32 @@
+project:
+  type: website
+  resources:
+    - files/
+
+execute:
+  freeze: auto
+
+website:
+  title: "Fifaliana Henintsoa Rasolofomanana"
+  site-url: "https://fifaliana-hr.github.io"
+  search: false
+  navbar:
+    title: false
+    right:
+      - text: "about"
+        href: index.qmd
+      - text: "research"
+        href: research.qmd
+      - text: "projects"
+        href: projects.qmd
+      - text: "teaching"
+        href: teaching.qmd
+  page-footer:
+    center: "© Copyright 2026 Fifaliana Henintsoa Rasolofomanana."
+
+format:
+  html:
+    theme:
+      - cosmo
+      - custom.scss
+    toc: false

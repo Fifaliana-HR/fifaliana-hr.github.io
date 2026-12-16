@@ -1,0 +1,134 @@
+/*-- scss:defaults --*/
+
+// 1. La couleur d'accent : le violet du thème al-folio
+$accent: #b509ac;
+$primary: $accent;
+$link-decoration: none;
+
+// 2. La police : Roboto, fine pour le texte, grasse pour le gras
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap");
+$font-family-sans-serif: "Roboto", sans-serif;
+$font-weight-base: 300;
+$font-weight-bolder: 700;
+$body-color: #000000;
+
+// 3. La barre de navigation : fond blanc, liens noirs, lien actif en violet
+$navbar-bg: #ffffff;
+$navbar-fg: #000000;
+$navbar-hl: $accent;
+
+// 4. Le pied de page : discret
+$footer-bg: #ffffff;
+$footer-fg: #828282;
+
+/*-- scss:rules --*/
+
+// Les titres en caractères fins (le prénom, en gras, reste gras)
+h1.title {
+  font-size: 2.6rem;
+}
+h1, h2 {
+  font-weight: 300;
+}
+h2 {
+  border-bottom: none;
+}
+
+// La page About : le texte à gauche, la photo à droite
+.about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 2rem;
+  align-items: start;
+}
+
+// Le bloc du bas occupe les deux colonnes
+.about-wide {
+  grid-column: 1 / -1;
+}
+
+// Le texte justifié, avec coupure des mots longs en fin de ligne
+.about-text p,
+.about-wide p {
+  text-align: justify;
+  hyphens: auto;
+}
+
+// La photo : toute la largeur de sa colonne, dans un cadre carré
+.profile {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 0.25rem;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16), 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+// Sur un téléphone : une seule colonne, la photo au-dessus du texte
+@media (max-width: 576px) {
+  .about {
+    grid-template-columns: 1fr;
+  }
+  .about-photo {
+    order: -1;
+    text-align: center;
+  }
+  .profile {
+    width: 60%;
+  }
+}
+
+// La barre de navigation : un trait fin dessous, le lien actif en gras
+.navbar {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+.navbar .nav-link.active {
+  font-weight: 700;
+}
+
+// Les icônes des réseaux, centrées sous la photo
+.social {
+  text-align: center;
+}
+.social a {
+  font-size: 2rem;
+  color: $body-color;
+  margin: 0 0.4rem;
+}
+.social a:hover {
+  color: $accent;
+}
+
+// La page research : l'espace entre les travaux, les boutons, les résumés
+.paper {
+  margin-bottom: 2rem;
+}
+.paper .btn {
+  margin-right: 0.3rem;
+}
+.abstract {
+  margin-top: 0.8rem;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid $accent;
+  background-color: #f8f9fa;
+  text-align: justify;
+  hyphens: auto;
+}
+.abstract p:last-child {
+  margin-bottom: 0;
+}
+
+// La page teaching : un cours par bloc, la période en gris
+.course {
+  margin-bottom: 1.5rem;
+}
+.period {
+  color: #828282;
+}
+
+// La page projects : une colonne plus étroite pour la date, le titre en violet au survol
+div.quarto-post .metadata {
+  flex-basis: 20%;
+}
+div.quarto-post .listing-title a:hover {
+  color: $accent;
+}

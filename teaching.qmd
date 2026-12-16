@@ -1,0 +1,35 @@
+---
+title: "teaching"
+---
+
+I taught economics at the University of La Réunion between 2022 and 2026, at undergraduate and Master's levels.
+
+## Lectures
+
+::: {.course}
+**Sustainable Development in an Island Context**\
+Master's in Applied Economics, first year (M1)\
+[February to March 2026]{.period}
+:::
+
+## Tutorials
+
+::: {.course}
+**Introduction to Macroeconomics**\
+Bachelor's in Economics, first year (L1)\
+[February to May 2025 and February to April 2024]{.period}
+:::
+
+::: {.course}
+**Open-Economy Macroeconomics**\
+Bachelor's in Economics, second year (L2)\
+[February to May 2025]{.period}
+:::
+
+## Tutoring and remedial support
+
+::: {.course}
+**Quantitative Methods**\
+Bachelor's in Economics, first year (L1)\
+[April to June 2022]{.period}
+:::

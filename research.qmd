@@ -1,0 +1,46 @@
+---
+title: "research"
+---
+
+## Published articles
+
+:::: {.paper}
+**L'internationalisation des PEID : stratégies et indicateurs**\
+with Laurent Didier\
+*Revue d'Économie Régionale & Urbaine*, 2025, (2), 227–254.
+
+[Abstract](#abs-reru){.btn .btn-outline-primary .btn-sm data-bs-toggle="collapse" role="button"}
+[DOI](https://doi.org/10.3917/reru.252.0227){.btn .btn-outline-primary .btn-sm}
+
+::: {#abs-reru .collapse .abstract}
+This study presents an evaluation framework to measure the territory’s degree of internationalization. The aim here is to construct a composite index of internationalization. To calculate this composite index, we rely on the connection indicators proposed by the Organisation for Economic Co-operation and Development (OECD). The latter proposes to analyze the internationalization of a territory on the basis of four dimensions : human connections, business connections, infrastructure connections and knowledge connections. The analysis of internationalization focuses on small open economies, especially small island developing states (SIDS). The island territories covered by this article represent three geographical areas : Africa, Asia-Pacific and Caribbean. Using the composite index calculation approaches recommended by the OECD (2008) and the « Data Envelopment Analysis- Benefit of the Doubt» (DEA-BoD) weighting method (Zhou et al. 2007), three key conclusions are drawn from our analysis. Firstly, most SIDS have a relatively low degree of internationalization, with marked heterogeneity between them and within each geographical area. This suggests that while some islands are well integrated in global value chains, many face notable challenges. Secondly, affiliated islands have more difficulties than independent islands. This indicates that the political and economic history plays an important role in the internationalization of these island territories. Thirdly, the internationalization strategies of SIDS should focus on the fundamental axes of infrastructure and human connections. Indeed, emphasizing these two pillars helps overcome natural obstacles to internationalization, such as geographical remoteness and the small size of the economy. In conclusion, our composite index provides a valuable tool for comparing the degree of internationalization across SIDS and highlights critical strategic priorities.
+:::
+::::
+
+## Working papers
+
+:::: {.paper}
+**A Meta-Analysis of the Determinants of Export Promotion Effectiveness**\
+with Laurent Didier\
+*SSRN Working Paper*, 2025.
+
+[Abstract](#abs-meta){.btn .btn-outline-primary .btn-sm data-bs-toggle="collapse" role="button"}
+[SSRN](https://doi.org/10.2139/ssrn.5600437){.btn .btn-outline-primary .btn-sm}
+
+::: {#abs-meta .collapse .abstract}
+Numerous systematic reviews and meta-analyses have analysed the effectiveness of Export Promotion Programs. However, they did not explicitly isolate comparative performance according to the nature of the organisation running the programme. To address this gap, we conduct a meta-analysis on 2189 estimates, reported in 47 studies, and focus on two intervention types: subsidies and services offered. After accounting for publication bias and methodological factors influencing the findings in the literature, three main results emerge. (1) The effectiveness of financial aid depends on the status of the managing organisation, with a clear advantage for autonomous public entities, while the effectiveness of (2) non-financial services depends mainly on the type of organisation, with a marked advantage for specialised promotion agencies. (3) Traditional services such as information seminars and participation in trade fairs tend to be more effective than diplomatic efforts. It is recommended that programmes be designed on the basis of a preliminary diagnosis and individualised support, with simple access mechanisms.
+:::
+::::
+
+## Work in progress
+
+:::: {.paper}
+**Evaluating Regional Export Support Policies in La Réunion**\
+with Laurent Didier
+
+[Abstract](#abs-reunion){.btn .btn-outline-primary .btn-sm data-bs-toggle="collapse" role="button"}
+
+::: {#abs-reunion .collapse .abstract}
+This study evaluates the impact of the financial export promotion schemes implemented in La Réunion between 2017 and 2023. The island combines the constraints of small island economies with the status of an outermost region of the European Union. To our knowledge, no impact evaluation of export promotion programmes has yet been conducted for a small island developing economy with such a status. The analysis focuses on regional aid (RA), which aims to help firms enter foreign markets. We use the difference-in-differences estimator of de Chaisemartin and D'Haultfœuille (2026), since the schemes are administered in such a way that beneficiary firms can enter and then exit them over time. The results show that regional aid raises the probability of exporting by 4 percentage points in the year firms first receive aid, although this difference is not statistically significant, and by 8.6 percentage points the following year. The average cumulative effect per year of aid received reaches 8.1 percentage points. These last two effects are significant only at the 10% level. This dynamic is nonetheless short-lived, eventually dissipating after three years.
+:::
+::::

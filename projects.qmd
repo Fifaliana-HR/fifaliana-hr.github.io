@@ -1,0 +1,11 @@
+---
+title: "projects"
+listing:
+  contents: projects
+  sort: "date desc"
+  type: default
+  fields: [date, title, description]
+  date-format: "MMMM YYYY"
+---
+
+Applied projects on public data. Each page shows the full code, from data retrieval to results, so that the work can be checked and rerun.
