@@ -1,7 +1,7 @@
 ---
 title: "L'emploi industriel à La Réunion"
-subtitle: "Baromètre trimestriel de l'emploi salarié industriel à La Réunion, comparé aux autres DROM et à la France"
-description: "A quarterly barometer of salaried industrial employment in La Réunion, compared with the other French overseas departments and with France, rebuilt from INSEE data (page in French)."
+subtitle: "Baromètre trimestriel de l'emploi salarié industriel à La Réunion, comparé aux autres DROM et à la France hexagonale"
+description: "A quarterly barometer of salaried industrial employment in La Réunion, compared with the other French overseas departments and with mainland France, rebuilt from INSEE data (page in French)."
 author: "Fifaliana Rasolofomanana"
 date: 2026-12-15
 date-modified: last-modified
@@ -27,11 +27,11 @@ execute:
 
 185 entreprises industrielles sur plus de 450 recensées dans l'île sont membres de l'Association pour le développement industriel de La Réunion (ADIR). Son président place l'emploi et la formation comme l'une des priorités de l'association, avec l'ambition de montrer que l'industrie crée des emplois ([entretien accordé à Outremers 360°, août 2026](https://outremers360.com/bassin-indien-appli/entretien-exclusif-defense-des-outils-fiscaux-emploi-export-michel-dijoux-president-de-ladir-fixe-les-grandes-priorites-de-lindustrie-reunionnaise)). Ce projet confronte cette ambition aux chiffres publics, à l'aide de statistiques descriptives simples et entièrement reproductibles.
 
-Trois questions guident l'analyse. Combien de salariés l'industrie réunionnaise emploie-t-elle, et dans quelles branches ? À quel rythme cet emploi a-t-il progressé depuis 2010, comparé à la Guadeloupe, à la Martinique, à la Guyane et à la France ? Quel poids l'industrie représente-t-elle dans l'emploi salarié de chacun de ces territoires ?
+Trois questions guident l'analyse. Combien de salariés l'industrie réunionnaise emploie-t-elle, et dans quelles branches ? À quel rythme cet emploi a-t-il progressé depuis 2010, comparé à la Guadeloupe, à la Martinique, à la Guyane et à la France hexagonale ? Quel poids l'industrie représente-t-elle dans l'emploi salarié de chacun de ces territoires ?
 
 ## Données
 
-Les données proviennent des estimations trimestrielles d'emploi salarié que l'Insee établit avec l'Urssaf et la Dares. Elles sont diffusées dans la Banque de données macroéconomiques de l'Insee sous le nom TCRED-EMPLOI-SALARIE-TRIM et donnent, pour chaque département, l'emploi salarié en fin de trimestre, corrigé des variations saisonnières (CVS), en cinq grands secteurs (nomenclature A5) et en dix-sept branches (nomenclature A17). Le champ couvre la France hors Mayotte. L'industrie y correspond aux sections B à E de la nomenclature d'activités : industries extractives, industrie manufacturière, énergie, eau et gestion des déchets.
+Les données proviennent des estimations trimestrielles d'emploi salarié que l'Insee établit avec l'Urssaf et la Dares. Elles sont diffusées dans la Banque de données macroéconomiques de l'Insee sous le nom TCRED-EMPLOI-SALARIE-TRIM et donnent, pour chaque département, l'emploi salarié en fin de trimestre, corrigé des variations saisonnières (CVS), en cinq grands secteurs (nomenclature A5) et en dix-sept branches (nomenclature A17). Le champ couvre la France hors Mayotte. La comparaison nationale porte sur la France hexagonale, sans les départements d'outre-mer. L'industrie y correspond aux sections B à E de la nomenclature d'activités : industries extractives, industrie manufacturière, énergie, eau et gestion des déchets.
 
 Le package R `insee` interroge directement l'API de l'Insee. Les séries sont enregistrées dans un fichier local lors du premier rendu, si bien qu'il suffit de recompiler le document avec le paramètre `rafraichir: true` après chaque publication trimestrielle pour actualiser l'ensemble des chiffres et des graphiques.
 
@@ -86,7 +86,7 @@ mois_annee <- function(d) {
 }
 fin_trim <- function(d) paste("fin", mois_annee(d))
 
-# Couleurs : La Réunion mise en avant, la France en référence, les autres DROM en gris
+# Couleurs : La Réunion mise en avant, la France hexagonale en référence, les autres DROM en gris
 col_reunion <- "#0B6E99"
 col_france  <- "#2B2B2B"
 col_drom    <- "#707070"
@@ -123,7 +123,7 @@ if (file.exists(fichier) && !rafraichir) {
 } else {
   # Catalogue du jeu « Estimations d'emploi salarié par secteur d'activité et par département »
   catalogue <- insee::get_idbank_list("TCRED-EMPLOI-SALARIE-TRIM")
-  # D974 La Réunion, D971 Guadeloupe, D972 Martinique, D973 Guyane, FM France hors Mayotte
+  # D974 La Réunion, D971 Guadeloupe, D972 Martinique, D973 Guyane, FM France hexagonale
   codes_zones <- c("D974", "D971", "D972", "D973", "FM")
   selection <- filter(catalogue, REF_AREA %in% codes_zones)
   if (nrow(selection) == 0) {
@@ -145,7 +145,7 @@ for (colonne in c("NAF2", "REF_AREA")) if (!colonne %in% names(brut)) brut[[colo
 multiplicateur <- if ("UNIT_MULT" %in% names(brut)) 10^as.numeric(brut$UNIT_MULT) else 1
 multiplicateur[is.na(multiplicateur)] <- 1
 zones <- c(D974 = "La Réunion", D971 = "Guadeloupe", D972 = "Martinique", D973 = "Guyane",
-           FM = "France hors Mayotte")
+           FM = "France hexagonale")
 
 emploi <- brut |>
   mutate(emploi = OBS_VALUE * multiplicateur) |>
@@ -153,6 +153,8 @@ emploi <- brut |>
   mutate(
     territoire = str_trim(str_extract(TITLE_FR, "(La )?Réunion|Guadeloupe|Martinique|Guyane|France[^-]*")),
     territoire = if_else(str_detect(territoire, "Réunion"), "La Réunion", territoire),
+    # L'Insee publie la série nationale sous un autre nom : la page emploie « France hexagonale »
+    territoire = if_else(str_detect(territoire, "^France"), "France hexagonale", territoire),
     territoire = coalesce(territoire, unname(zones[REF_AREA])),
     secteur = str_split_i(TITLE_FR, " - ", 2),
     nomenclature = coalesce(str_match(TITLE_FR, motif)[, 2], str_match(NAF2, "^(A5|A17)-")[, 2]),
@@ -336,8 +338,8 @@ Fin `r mois_annee(dernier)`, l'industrie réunionnaise emploie `r nb(reu$industr
 
 ```{r}
 #| label: graphique-2
-#| code-summary: "Graphique 2, animé : emploi industriel des DROM et de la France (environ une minute de calcul)"
-#| fig-alt: "Animation de l'indice de l'emploi salarié industriel, base 100 fin 2010, pour La Réunion, la Guadeloupe, la Martinique, la Guyane et la France hors Mayotte."
+#| code-summary: "Graphique 2, animé : emploi industriel des DROM et de la France hexagonale (environ une minute de calcul)"
+#| fig-alt: "Animation de l'indice de l'emploi salarié industriel, base 100 fin 2010, pour La Réunion, la Guadeloupe, la Martinique, la Guyane et la France hexagonale."
 # Écarte verticalement les étiquettes trop proches pour qu'elles ne se chevauchent pas
 espacer <- function(y, ecart) {
   o <- order(y)
@@ -444,5 +446,3 @@ Ces statistiques restent descriptives et appellent quatre précautions de lectur
 ## Prolongements
 
 Le projet se prolonge naturellement de deux façons. L'enquête Besoins en main-d'œuvre de France Travail permettrait de croiser cette dynamique de l'emploi avec les difficultés de recrutement des métiers industriels que l'ADIR cherche à développer par la formation, comme la maintenance, le soudage, la chaudronnerie ou le froid industriel. Les mêmes séries Insee, déclinées branche par branche, pourraient aussi alimenter un petit tableau de bord Shiny actualisé chaque trimestre.
-
-Pour reproduire le document, il suffit d'exécuter `quarto render barometre-emploi-industriel.qmd`. Pour télécharger les séries les plus récentes, on lance `quarto render barometre-emploi-industriel.qmd -P rafraichir:true`, ou l'on supprime le fichier `donnees/emploi_salarie_trimestriel.rds` avant de recompiler.
