@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Fifaliana Rasolofomanana">
-<meta name="description" content="A quarterly barometer of salaried industrial employment in La Réunion, compared with the other French overseas departments and with France, rebuilt from INSEE data (page in French).">
+<meta name="description" content="A quarterly barometer of salaried industrial employment in La Réunion, compared with the other French overseas departments and with mainland France, rebuilt from INSEE data (page in French).">
 
 <title>L’emploi industriel à La Réunion – Fifaliana Henintsoa Rasolofomanana</title>
 <style>
@@ -190,12 +190,12 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">L’emploi industriel à La Réunion</h1>
-<p class="subtitle lead">Baromètre trimestriel de l’emploi salarié industriel à La Réunion, comparé aux autres DROM et à la France</p>
+<p class="subtitle lead">Baromètre trimestriel de l’emploi salarié industriel à La Réunion, comparé aux autres DROM et à la France hexagonale</p>
 </div>
 
 <div>
   <div class="description">
-    A quarterly barometer of salaried industrial employment in La Réunion, compared with the other French overseas departments and with France, rebuilt from INSEE data (page in French).
+    A quarterly barometer of salaried industrial employment in La Réunion, compared with the other French overseas departments and with mainland France, rebuilt from INSEE data (page in French).
   </div>
 </div>
 
@@ -233,11 +233,11 @@ window.Quarto = {
 <section id="le-projet-en-bref" class="level2" data-number="1">
 <h2 data-number="1" class="anchored" data-anchor-id="le-projet-en-bref"><span class="header-section-number">1</span> Le projet en bref</h2>
 <p>185 entreprises industrielles sur plus de 450 recensées dans l’île sont membres de l’Association pour le développement industriel de La Réunion (ADIR). Son président place l’emploi et la formation comme l’une des priorités de l’association, avec l’ambition de montrer que l’industrie crée des emplois (<a href="https://outremers360.com/bassin-indien-appli/entretien-exclusif-defense-des-outils-fiscaux-emploi-export-michel-dijoux-president-de-ladir-fixe-les-grandes-priorites-de-lindustrie-reunionnaise">entretien accordé à Outremers 360°, août 2026</a>). Ce projet confronte cette ambition aux chiffres publics, à l’aide de statistiques descriptives simples et entièrement reproductibles.</p>
-<p>Trois questions guident l’analyse. Combien de salariés l’industrie réunionnaise emploie-t-elle, et dans quelles branches ? À quel rythme cet emploi a-t-il progressé depuis 2010, comparé à la Guadeloupe, à la Martinique, à la Guyane et à la France ? Quel poids l’industrie représente-t-elle dans l’emploi salarié de chacun de ces territoires ?</p>
+<p>Trois questions guident l’analyse. Combien de salariés l’industrie réunionnaise emploie-t-elle, et dans quelles branches ? À quel rythme cet emploi a-t-il progressé depuis 2010, comparé à la Guadeloupe, à la Martinique, à la Guyane et à la France hexagonale ? Quel poids l’industrie représente-t-elle dans l’emploi salarié de chacun de ces territoires ?</p>
 </section>
 <section id="données" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="données"><span class="header-section-number">2</span> Données</h2>
-<p>Les données proviennent des estimations trimestrielles d’emploi salarié que l’Insee établit avec l’Urssaf et la Dares. Elles sont diffusées dans la Banque de données macroéconomiques de l’Insee sous le nom TCRED-EMPLOI-SALARIE-TRIM et donnent, pour chaque département, l’emploi salarié en fin de trimestre, corrigé des variations saisonnières (CVS), en cinq grands secteurs (nomenclature A5) et en dix-sept branches (nomenclature A17). Le champ couvre la France hors Mayotte. L’industrie y correspond aux sections B à E de la nomenclature d’activités : industries extractives, industrie manufacturière, énergie, eau et gestion des déchets.</p>
+<p>Les données proviennent des estimations trimestrielles d’emploi salarié que l’Insee établit avec l’Urssaf et la Dares. Elles sont diffusées dans la Banque de données macroéconomiques de l’Insee sous le nom TCRED-EMPLOI-SALARIE-TRIM et donnent, pour chaque département, l’emploi salarié en fin de trimestre, corrigé des variations saisonnières (CVS), en cinq grands secteurs (nomenclature A5) et en dix-sept branches (nomenclature A17). Le champ couvre la France hors Mayotte. La comparaison nationale porte sur la France hexagonale, sans les départements d’outre-mer. L’industrie y correspond aux sections B à E de la nomenclature d’activités : industries extractives, industrie manufacturière, énergie, eau et gestion des déchets.</p>
 <p>Le package R <code>insee</code> interroge directement l’API de l’Insee. Les séries sont enregistrées dans un fichier local lors du premier rendu, si bien qu’il suffit de recompiler le document avec le paramètre <code>rafraichir: true</code> après chaque publication trimestrielle pour actualiser l’ensemble des chiffres et des graphiques.</p>
 <div class="cell">
 <details class="code-fold">
@@ -290,7 +290,7 @@ window.Quarto = {
 <span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>fin_trim <span class="ot">&lt;-</span> <span class="cf">function</span>(d) <span class="fu">paste</span>(<span class="st">"fin"</span>, <span class="fu">mois_annee</span>(d))</span>
 <span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Couleurs : La Réunion mise en avant, la France en référence, les autres DROM en gris</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Couleurs : La Réunion mise en avant, la France hexagonale en référence, les autres DROM en gris</span></span>
 <span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>col_reunion <span class="ot">&lt;-</span> <span class="st">"#0B6E99"</span></span>
 <span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>col_france  <span class="ot">&lt;-</span> <span class="st">"#2B2B2B"</span></span>
 <span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>col_drom    <span class="ot">&lt;-</span> <span class="st">"#707070"</span></span>
@@ -327,7 +327,7 @@ window.Quarto = {
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Catalogue du jeu « Estimations d'emploi salarié par secteur d'activité et par département »</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  catalogue <span class="ot">&lt;-</span> insee<span class="sc">::</span><span class="fu">get_idbank_list</span>(<span class="st">"TCRED-EMPLOI-SALARIE-TRIM"</span>)</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># D974 La Réunion, D971 Guadeloupe, D972 Martinique, D973 Guyane, FM France hors Mayotte</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># D974 La Réunion, D971 Guadeloupe, D972 Martinique, D973 Guyane, FM France hexagonale</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  codes_zones <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"D974"</span>, <span class="st">"D971"</span>, <span class="st">"D972"</span>, <span class="st">"D973"</span>, <span class="st">"FM"</span>)</span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  selection <span class="ot">&lt;-</span> <span class="fu">filter</span>(catalogue, REF_AREA <span class="sc">%in%</span> codes_zones)</span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(selection) <span class="sc">==</span> <span class="dv">0</span>) {</span>
@@ -349,7 +349,7 @@ window.Quarto = {
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>multiplicateur <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="st">"UNIT_MULT"</span> <span class="sc">%in%</span> <span class="fu">names</span>(brut)) <span class="dv">10</span><span class="sc">^</span><span class="fu">as.numeric</span>(brut<span class="sc">$</span>UNIT_MULT) <span class="cf">else</span> <span class="dv">1</span></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>multiplicateur[<span class="fu">is.na</span>(multiplicateur)] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>zones <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">D974 =</span> <span class="st">"La Réunion"</span>, <span class="at">D971 =</span> <span class="st">"Guadeloupe"</span>, <span class="at">D972 =</span> <span class="st">"Martinique"</span>, <span class="at">D973 =</span> <span class="st">"Guyane"</span>,</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">FM =</span> <span class="st">"France hors Mayotte"</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">FM =</span> <span class="st">"France hexagonale"</span>)</span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>emploi <span class="ot">&lt;-</span> brut <span class="sc">|&gt;</span></span>
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">emploi =</span> OBS_VALUE <span class="sc">*</span> multiplicateur) <span class="sc">|&gt;</span></span>
@@ -357,56 +357,58 @@ window.Quarto = {
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">territoire =</span> <span class="fu">str_trim</span>(<span class="fu">str_extract</span>(TITLE_FR, <span class="st">"(La )?Réunion|Guadeloupe|Martinique|Guyane|France[^-]*"</span>)),</span>
 <span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">territoire =</span> <span class="fu">if_else</span>(<span class="fu">str_detect</span>(territoire, <span class="st">"Réunion"</span>), <span class="st">"La Réunion"</span>, territoire),</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">territoire =</span> <span class="fu">coalesce</span>(territoire, <span class="fu">unname</span>(zones[REF_AREA])),</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">secteur =</span> <span class="fu">str_split_i</span>(TITLE_FR, <span class="st">" - "</span>, <span class="dv">2</span>),</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">nomenclature =</span> <span class="fu">coalesce</span>(<span class="fu">str_match</span>(TITLE_FR, motif)[, <span class="dv">2</span>], <span class="fu">str_match</span>(NAF2, <span class="st">"^(A5|A17)-"</span>)[, <span class="dv">2</span>]),</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="fu">coalesce</span>(<span class="fu">str_match</span>(TITLE_FR, motif)[, <span class="dv">3</span>], <span class="fu">str_match</span>(NAF2, <span class="st">"^(?:A5|A17)-(.+)$"</span>)[, <span class="dv">2</span>]),</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="fu">str_remove_all</span>(code, <span class="st">"[^A-Z0-9]"</span>),</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">ensemble =</span> secteur <span class="sc">%in%</span> <span class="st">"Ensemble des salariés"</span> <span class="sc">|</span> NAF2 <span class="sc">%in%</span> <span class="st">"ENS-SAL"</span>,</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">nomenclature =</span> <span class="fu">if_else</span>(ensemble, <span class="st">"TOTAL"</span>, nomenclature),</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="fu">if_else</span>(ensemble, <span class="st">"TOTAL"</span>, code)</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(territoire), <span class="sc">!</span><span class="fu">is.na</span>(code)) <span class="sc">|&gt;</span></span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(DATE, territoire, nomenclature, code, secteur, emploi) <span class="sc">|&gt;</span></span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(territoire, nomenclature, code, DATE, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(territoire, nomenclature, code, DATE)</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>nom_france <span class="ot">&lt;-</span> <span class="fu">str_subset</span>(<span class="fu">unique</span>(emploi<span class="sc">$</span>territoire), <span class="st">"^France"</span>)[<span class="dv">1</span>]</span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">is.na</span>(nom_france)) <span class="fu">stop</span>(<span class="st">"Série nationale introuvable : vérifiez le code FM dans le catalogue."</span>)</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>ordre <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"La Réunion"</span>, <span class="st">"Guadeloupe"</span>, <span class="st">"Martinique"</span>, <span class="st">"Guyane"</span>, nom_france)</span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>manquants <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(ordre, emploi<span class="sc">$</span>territoire)</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(manquants) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">stop</span>(<span class="st">"Territoires introuvables : "</span>, <span class="fu">paste</span>(manquants, <span class="at">collapse =</span> <span class="st">", "</span>))</span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>industrie <span class="ot">&lt;-</span> <span class="fu">filter</span>(emploi, nomenclature <span class="sc">==</span> <span class="st">"A5"</span>, code <span class="sc">==</span> <span class="st">"BE"</span>)</span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>total <span class="ot">&lt;-</span> <span class="fu">filter</span>(emploi, nomenclature <span class="sc">==</span> <span class="st">"TOTAL"</span>)</span>
-<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Période commune à tous les territoires</span></span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>bornes <span class="ot">&lt;-</span> industrie <span class="sc">|&gt;</span> <span class="fu">group_by</span>(territoire) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">debut =</span> <span class="fu">min</span>(DATE), <span class="at">fin =</span> <span class="fu">max</span>(DATE))</span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>dernier <span class="ot">&lt;-</span> <span class="fu">min</span>(bornes<span class="sc">$</span>fin)</span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">max</span>(base, <span class="fu">max</span>(bornes<span class="sc">$</span>debut))</span>
-<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>n_trim <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">seq</span>(base, dernier, <span class="at">by =</span> <span class="st">"quarter"</span>)) <span class="sc">-</span> <span class="dv">1</span></span>
-<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a><span class="co"># Branches industrielles (A17) de La Réunion</span></span>
-<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>branches <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>  <span class="at">C1 =</span> <span class="st">"Agroalimentaire"</span>,</span>
-<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>  <span class="at">C2DE =</span> <span class="st">"Énergie, eau, déchets, extraction"</span>,</span>
-<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>  <span class="at">DE =</span> <span class="st">"Énergie, eau, déchets, extraction"</span>,</span>
-<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>  <span class="at">C2 =</span> <span class="st">"Raffinage"</span>,</span>
-<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>  <span class="at">C3 =</span> <span class="st">"Équipements électriques, électroniques, machines"</span>,</span>
-<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>  <span class="at">C4 =</span> <span class="st">"Matériels de transport"</span>,</span>
-<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>  <span class="at">C5 =</span> <span class="st">"Autres produits industriels"</span></span>
-<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>noms_courts <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>  <span class="at">C1 =</span> <span class="st">"l'agroalimentaire"</span>,</span>
-<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>  <span class="at">C2DE =</span> <span class="st">"l'énergie, l'eau et les déchets"</span>,</span>
-<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>  <span class="at">DE =</span> <span class="st">"l'énergie, l'eau et les déchets"</span>,</span>
-<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>  <span class="at">C2 =</span> <span class="st">"le raffinage"</span>,</span>
-<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>  <span class="at">C3 =</span> <span class="st">"les équipements et machines"</span>,</span>
-<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>  <span class="at">C4 =</span> <span class="st">"les matériels de transport"</span>,</span>
-<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>  <span class="at">C5 =</span> <span class="st">"les autres produits industriels"</span></span>
-<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>branches_reu <span class="ot">&lt;-</span> <span class="fu">filter</span>(emploi, territoire <span class="sc">==</span> <span class="st">"La Réunion"</span>, nomenclature <span class="sc">==</span> <span class="st">"A17"</span>,</span>
-<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>                       code <span class="sc">%in%</span> <span class="fu">names</span>(branches))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># L'Insee publie la série nationale sous un autre nom : la page emploie « France hexagonale »</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">territoire =</span> <span class="fu">if_else</span>(<span class="fu">str_detect</span>(territoire, <span class="st">"^France"</span>), <span class="st">"France hexagonale"</span>, territoire),</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">territoire =</span> <span class="fu">coalesce</span>(territoire, <span class="fu">unname</span>(zones[REF_AREA])),</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">secteur =</span> <span class="fu">str_split_i</span>(TITLE_FR, <span class="st">" - "</span>, <span class="dv">2</span>),</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">nomenclature =</span> <span class="fu">coalesce</span>(<span class="fu">str_match</span>(TITLE_FR, motif)[, <span class="dv">2</span>], <span class="fu">str_match</span>(NAF2, <span class="st">"^(A5|A17)-"</span>)[, <span class="dv">2</span>]),</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="fu">coalesce</span>(<span class="fu">str_match</span>(TITLE_FR, motif)[, <span class="dv">3</span>], <span class="fu">str_match</span>(NAF2, <span class="st">"^(?:A5|A17)-(.+)$"</span>)[, <span class="dv">2</span>]),</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="fu">str_remove_all</span>(code, <span class="st">"[^A-Z0-9]"</span>),</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">ensemble =</span> secteur <span class="sc">%in%</span> <span class="st">"Ensemble des salariés"</span> <span class="sc">|</span> NAF2 <span class="sc">%in%</span> <span class="st">"ENS-SAL"</span>,</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">nomenclature =</span> <span class="fu">if_else</span>(ensemble, <span class="st">"TOTAL"</span>, nomenclature),</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">code =</span> <span class="fu">if_else</span>(ensemble, <span class="st">"TOTAL"</span>, code)</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(territoire), <span class="sc">!</span><span class="fu">is.na</span>(code)) <span class="sc">|&gt;</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(DATE, territoire, nomenclature, code, secteur, emploi) <span class="sc">|&gt;</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(territoire, nomenclature, code, DATE, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(territoire, nomenclature, code, DATE)</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>nom_france <span class="ot">&lt;-</span> <span class="fu">str_subset</span>(<span class="fu">unique</span>(emploi<span class="sc">$</span>territoire), <span class="st">"^France"</span>)[<span class="dv">1</span>]</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">is.na</span>(nom_france)) <span class="fu">stop</span>(<span class="st">"Série nationale introuvable : vérifiez le code FM dans le catalogue."</span>)</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>ordre <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"La Réunion"</span>, <span class="st">"Guadeloupe"</span>, <span class="st">"Martinique"</span>, <span class="st">"Guyane"</span>, nom_france)</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>manquants <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(ordre, emploi<span class="sc">$</span>territoire)</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(manquants) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">stop</span>(<span class="st">"Territoires introuvables : "</span>, <span class="fu">paste</span>(manquants, <span class="at">collapse =</span> <span class="st">", "</span>))</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>industrie <span class="ot">&lt;-</span> <span class="fu">filter</span>(emploi, nomenclature <span class="sc">==</span> <span class="st">"A5"</span>, code <span class="sc">==</span> <span class="st">"BE"</span>)</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>total <span class="ot">&lt;-</span> <span class="fu">filter</span>(emploi, nomenclature <span class="sc">==</span> <span class="st">"TOTAL"</span>)</span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Période commune à tous les territoires</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>bornes <span class="ot">&lt;-</span> industrie <span class="sc">|&gt;</span> <span class="fu">group_by</span>(territoire) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">debut =</span> <span class="fu">min</span>(DATE), <span class="at">fin =</span> <span class="fu">max</span>(DATE))</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>dernier <span class="ot">&lt;-</span> <span class="fu">min</span>(bornes<span class="sc">$</span>fin)</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fu">max</span>(base, <span class="fu">max</span>(bornes<span class="sc">$</span>debut))</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>n_trim <span class="ot">&lt;-</span> <span class="fu">length</span>(<span class="fu">seq</span>(base, dernier, <span class="at">by =</span> <span class="st">"quarter"</span>)) <span class="sc">-</span> <span class="dv">1</span></span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a><span class="co"># Branches industrielles (A17) de La Réunion</span></span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>branches <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a>  <span class="at">C1 =</span> <span class="st">"Agroalimentaire"</span>,</span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>  <span class="at">C2DE =</span> <span class="st">"Énergie, eau, déchets, extraction"</span>,</span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>  <span class="at">DE =</span> <span class="st">"Énergie, eau, déchets, extraction"</span>,</span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>  <span class="at">C2 =</span> <span class="st">"Raffinage"</span>,</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>  <span class="at">C3 =</span> <span class="st">"Équipements électriques, électroniques, machines"</span>,</span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>  <span class="at">C4 =</span> <span class="st">"Matériels de transport"</span>,</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>  <span class="at">C5 =</span> <span class="st">"Autres produits industriels"</span></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>noms_courts <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>  <span class="at">C1 =</span> <span class="st">"l'agroalimentaire"</span>,</span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>  <span class="at">C2DE =</span> <span class="st">"l'énergie, l'eau et les déchets"</span>,</span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>  <span class="at">DE =</span> <span class="st">"l'énergie, l'eau et les déchets"</span>,</span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>  <span class="at">C2 =</span> <span class="st">"le raffinage"</span>,</span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>  <span class="at">C3 =</span> <span class="st">"les équipements et machines"</span>,</span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>  <span class="at">C4 =</span> <span class="st">"les matériels de transport"</span>,</span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a>  <span class="at">C5 =</span> <span class="st">"les autres produits industriels"</span></span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a>branches_reu <span class="ot">&lt;-</span> <span class="fu">filter</span>(emploi, territoire <span class="sc">==</span> <span class="st">"La Réunion"</span>, nomenclature <span class="sc">==</span> <span class="st">"A17"</span>,</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>                       code <span class="sc">%in%</span> <span class="fu">names</span>(branches))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="cell">
@@ -490,12 +492,12 @@ window.Quarto = {
 <table class="caption-top table table-sm table-striped small">
 <caption>Emploi salarié industriel, fin juin 2026 (données CVS)</caption>
 <colgroup>
-<col style="width: 14%">
+<col style="width: 11%">
 <col style="width: 15%">
 <col style="width: 17%">
-<col style="width: 12%">
-<col style="width: 22%">
-<col style="width: 17%">
+<col style="width: 13%">
+<col style="width: 23%">
+<col style="width: 18%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -541,7 +543,7 @@ window.Quarto = {
 <td style="text-align: right;">+2,2&nbsp;%</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">France métropolitaine</td>
+<td style="text-align: left;">France hexagonale</td>
 <td style="text-align: right;">3&nbsp;196&nbsp;100</td>
 <td style="text-align: right;">12,1&nbsp;%</td>
 <td style="text-align: right;">−0,5&nbsp;%</td>
@@ -615,7 +617,7 @@ window.Quarto = {
 <h3 data-number="4.2" class="anchored" data-anchor-id="lindustrie-crée-t-elle-des-emplois"><span class="header-section-number">4.2</span> L’industrie crée-t-elle des emplois ?</h3>
 <div class="cell">
 <details class="code-fold">
-<summary>Graphique 2, animé : emploi industriel des DROM et de la France (environ une minute de calcul)</summary>
+<summary>Graphique 2, animé : emploi industriel des DROM et de la France hexagonale (environ une minute de calcul)</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Écarte verticalement les étiquettes trop proches pour qu'elles ne se chevauchent pas</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>espacer <span class="ot">&lt;-</span> <span class="cf">function</span>(y, ecart) {</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  o <span class="ot">&lt;-</span> <span class="fu">order</span>(y)</span>
@@ -674,12 +676,12 @@ window.Quarto = {
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="figures/g2_emploi_industriel_drom.gif" class="img-fluid figure-img" alt="Animation de l'indice de l'emploi salarié industriel, base 100 fin 2010, pour La Réunion, la Guadeloupe, la Martinique, la Guyane et la France hors Mayotte."></p>
+<p><img src="figures/g2_emploi_industriel_drom.gif" class="img-fluid figure-img" alt="Animation de l'indice de l'emploi salarié industriel, base 100 fin 2010, pour La Réunion, la Guadeloupe, la Martinique, la Guyane et la France hexagonale."></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Entre fin décembre 2010 et fin juin 2026, l’emploi salarié industriel évolue de +28,2&nbsp;% à La Réunion, soit un rythme annuel moyen de +1,6&nbsp;%, contre −2,5&nbsp;% en France métropolitaine. Dans les trois autres départements d’outre-mer, l’évolution sur la période va de −2,5&nbsp;% à +40,6&nbsp;%. Sur la dernière année, l’emploi industriel réunionnais varie de +1,3&nbsp;%.</p>
+<p>Entre fin décembre 2010 et fin juin 2026, l’emploi salarié industriel évolue de +28,2&nbsp;% à La Réunion, soit un rythme annuel moyen de +1,6&nbsp;%, contre −2,5&nbsp;% en France hexagonale. Dans les trois autres départements d’outre-mer, l’évolution sur la période va de −2,5&nbsp;% à +40,6&nbsp;%. Sur la dernière année, l’emploi industriel réunionnais varie de +1,3&nbsp;%.</p>
 </section>
 <section id="quel-poids-dans-lemploi-salarié" class="level3" data-number="4.3">
 <h3 data-number="4.3" class="anchored" data-anchor-id="quel-poids-dans-lemploi-salarié"><span class="header-section-number">4.3</span> Quel poids dans l’emploi salarié ?</h3>
@@ -727,7 +729,7 @@ window.Quarto = {
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="fl">7.2</span>, <span class="at">height =</span> <span class="fl">3.8</span>, <span class="at">dpi =</span> <span class="dv">300</span>, <span class="at">bg =</span> <span class="st">"white"</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>L’industrie représente 7,1&nbsp;% de l’emploi salarié réunionnais fin juin 2026, contre 7,4&nbsp;% fin décembre 2010. En France métropolitaine, cette part atteint 12,1&nbsp;%. Actualisables chaque trimestre, ces trois indicateurs offrent une base chiffrée et sourcée pour illustrer la place de l’industrie dans l’emploi réunionnais.</p>
+<p>L’industrie représente 7,1&nbsp;% de l’emploi salarié réunionnais fin juin 2026, contre 7,4&nbsp;% fin décembre 2010. En France hexagonale, cette part atteint 12,1&nbsp;%. Actualisables chaque trimestre, ces trois indicateurs offrent une base chiffrée et sourcée pour illustrer la place de l’industrie dans l’emploi réunionnais.</p>
 </section>
 </section>
 <section id="limites" class="level2" data-number="5">
@@ -737,7 +739,6 @@ window.Quarto = {
 <section id="prolongements" class="level2" data-number="6">
 <h2 data-number="6" class="anchored" data-anchor-id="prolongements"><span class="header-section-number">6</span> Prolongements</h2>
 <p>Le projet se prolonge naturellement de deux façons. L’enquête Besoins en main-d’œuvre de France Travail permettrait de croiser cette dynamique de l’emploi avec les difficultés de recrutement des métiers industriels que l’ADIR cherche à développer par la formation, comme la maintenance, le soudage, la chaudronnerie ou le froid industriel. Les mêmes séries Insee, déclinées branche par branche, pourraient aussi alimenter un petit tableau de bord Shiny actualisé chaque trimestre.</p>
-<p>Pour reproduire le document, il suffit d’exécuter <code>quarto render barometre-emploi-industriel.qmd</code>. Pour télécharger les séries les plus récentes, on lance <code>quarto render barometre-emploi-industriel.qmd -P rafraichir:true</code>, ou l’on supprime le fichier <code>donnees/emploi_salarie_trimestriel.rds</code> avant de recompiler.</p>
 
 
 </section>
